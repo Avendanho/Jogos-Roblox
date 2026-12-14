@@ -1,0 +1,21 @@
+{
+  "icon_backpack": "91474819274303",
+  "icon_cash": "133009168951850",
+  "icon_pets": "73841457299888",
+  "icon_home": "89019942249816",
+  "icon_rebirth": "139225877202099",
+  "icon_settings": "112161260891653",
+  "icon_ranking": "107260853986361",
+  "icon_shop": "128403531647759",
+  "icon_sound_on": "89372560534450",
+  "icon_sound_off": "139593715165003",
+  "tex_floor_terrazzo_cafe": "131880667772867",
+  "tex_wall_wainscoting_cream": "82515810213634",
+  "tex_wallpaper_patisserie_motif": "130255663134693",
+  "tex_floor_cafe_checker_stone": "115041817969088",
+  "vfx_portal_vortex_rings": "116995653975513",
+  "tex_wood_honey_planks": "107957639215951",
+  "vfx_portal_vortex_swirl": "123214865686285",
+  "vfx_sunbeam_soft_shaft": "78090625913124",
+  "vfx_frost_screen_v2": "115810275624543"
+}

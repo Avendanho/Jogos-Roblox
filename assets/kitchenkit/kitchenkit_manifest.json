@@ -1,0 +1,512 @@
+{
+ "portal_ice_cream": {
+  "file": "portal_ice_cream.glb",
+  "tris": 1690,
+  "colors": 57,
+  "bbox_min": [
+   -21.317001342773438,
+   0.0,
+   -5.880000114440918
+  ],
+  "bbox_max": [
+   19.514354705810547,
+   39.97999954223633,
+   5.880000114440918
+  ],
+  "category": "portal",
+  "outline": 0
+ },
+ "portal_pasta": {
+  "file": "portal_pasta.glb",
+  "tris": 2750,
+  "colors": 51,
+  "bbox_min": [
+   -19.798736572265625,
+   0.0,
+   -4.321680068969727
+  ],
+  "bbox_max": [
+   19.549999237060547,
+   30.096466064453125,
+   7.199999809265137
+  ],
+  "category": "portal",
+  "outline": 0
+ },
+ "portal_bbq": {
+  "file": "portal_bbq.glb",
+  "tris": 1036,
+  "colors": 26,
+  "bbox_min": [
+   -21.725418090820312,
+   0.0,
+   -12.170000076293945
+  ],
+  "bbox_max": [
+   21.071544647216797,
+   37.44745635986328,
+   8.569999694824219
+  ],
+  "category": "portal",
+  "outline": 0
+ },
+ "portal_bakery": {
+  "file": "portal_bakery.glb",
+  "tris": 1108,
+  "colors": 39,
+  "bbox_min": [
+   -20.39972686767578,
+   0.0,
+   -8.720000267028809
+  ],
+  "bbox_max": [
+   22.597782135009766,
+   38.350830078125,
+   8.75
+  ],
+  "category": "portal",
+  "outline": 0
+ },
+ "portal_fruit": {
+  "file": "portal_fruit.glb",
+  "tris": 2652,
+  "colors": 67,
+  "bbox_min": [
+   -21.46087074279785,
+   0.0,
+   -4.949999809265137
+  ],
+  "bbox_max": [
+   19.524002075195312,
+   35.0,
+   7.460869789123535
+  ],
+  "category": "portal",
+  "outline": 0
+ },
+ "portal_fastfood": {
+  "file": "portal_fastfood.glb",
+  "tris": 1408,
+  "colors": 43,
+  "bbox_min": [
+   -21.65467643737793,
+   0.0,
+   -6.75
+  ],
+  "bbox_max": [
+   22.23308753967285,
+   40.60333251953125,
+   6.75
+  ],
+  "category": "portal",
+  "outline": 0
+ },
+ "portal_nightmarket": {
+  "file": "portal_nightmarket.glb",
+  "tris": 1128,
+  "colors": 39,
+  "bbox_min": [
+   -19.5,
+   0.0,
+   -5.25
+  ],
+  "bbox_max": [
+   20.11362075805664,
+   37.17115783691406,
+   6.75
+  ],
+  "category": "portal",
+  "outline": 0
+ },
+ "portal_cheese": {
+  "file": "portal_cheese.glb",
+  "tris": 2052,
+  "colors": 25,
+  "bbox_min": [
+   -21.700000762939453,
+   -6.220514011684526e-17,
+   -6.75
+  ],
+  "bbox_max": [
+   21.124038696289062,
+   31.967647552490234,
+   6.924038887023926
+  ],
+  "category": "portal",
+  "outline": 0
+ },
+ "portal_cosmic": {
+  "file": "portal_cosmic.glb",
+  "tris": 672,
+  "colors": 7,
+  "bbox_min": [
+   -17.036333084106445,
+   -9.536743306171047e-08,
+   -10.59605598449707
+  ],
+  "bbox_max": [
+   17.036333084106445,
+   33.599998474121094,
+   10.59605598449707
+  ],
+  "category": "portal",
+  "outline": 0
+ },
+ "base_counter_backline": {
+  "file": "base_counter_backline.glb",
+  "tris": 10520,
+  "colors": 256,
+  "bbox_min": [
+   -13.200000762939453,
+   0.0,
+   -2.5826573371887207
+  ],
+  "bbox_max": [
+   13.200000762939453,
+   5.500001907348633,
+   2.5826573371887207
+  ],
+  "category": "base",
+  "outline": 0
+ },
+ "base_display_pedestal": {
+  "file": "base_display_pedestal.glb",
+  "tris": 192,
+  "colors": 7,
+  "bbox_min": [
+   -3.1500000953674316,
+   0.0,
+   -3.1500000953674316
+  ],
+  "bbox_max": [
+   3.1500000953674316,
+   3.9000000953674316,
+   3.1500000953674316
+  ],
+  "category": "base",
+  "outline": 0
+ },
+ "base_cash_register": {
+  "file": "base_cash_register.glb",
+  "tris": 168,
+  "colors": 9,
+  "bbox_min": [
+   -3.0,
+   4.7683716530855236e-08,
+   -1.899999976158142
+  ],
+  "bbox_max": [
+   3.0,
+   7.400000095367432,
+   1.899999976158142
+  ],
+  "category": "base",
+  "outline": 0
+ },
+ "base_composter_blender": {
+  "file": "base_composter_blender.glb",
+  "tris": 216,
+  "colors": 7,
+  "bbox_min": [
+   -2.4000000953674316,
+   4.7683716530855236e-08,
+   -2.4000000953674316
+  ],
+  "bbox_max": [
+   2.4000000953674316,
+   9.399999618530273,
+   2.4000000953674316
+  ],
+  "category": "base",
+  "outline": 0
+ },
+ "base_patisserie_awning": {
+  "file": "base_patisserie_awning.glb",
+  "tris": 324,
+  "colors": 4,
+  "bbox_min": [
+   -12.013333320617676,
+   0.0,
+   -2.7775001525878906
+  ],
+  "bbox_max": [
+   12.013333320617676,
+   3.3480000495910645,
+   2.7775001525878906
+  ],
+  "category": "base",
+  "outline": 0
+ },
+ "hub_counter_shop": {
+  "file": "hub_counter_shop.glb",
+  "tris": 4330,
+  "colors": 211,
+  "bbox_min": [
+   -6.769656658172607,
+   0.0,
+   -3.9298996925354004
+  ],
+  "bbox_max": [
+   6.769656658172607,
+   13.14949893951416,
+   3.9298996925354004
+  ],
+  "category": "hub_counter",
+  "outline": 0
+ },
+ "hub_counter_pets": {
+  "file": "hub_counter_pets.glb",
+  "tris": 3472,
+  "colors": 172,
+  "bbox_min": [
+   -6.769656658172607,
+   0.0,
+   -3.9298996925354004
+  ],
+  "bbox_max": [
+   6.769656658172607,
+   13.14949893951416,
+   3.9298996925354004
+  ],
+  "category": "hub_counter",
+  "outline": 0
+ },
+ "hub_counter_rebirth": {
+  "file": "hub_counter_rebirth.glb",
+  "tris": 4486,
+  "colors": 189,
+  "bbox_min": [
+   -6.769656658172607,
+   0.0,
+   -3.9298996925354004
+  ],
+  "bbox_max": [
+   6.769656658172607,
+   13.14949893951416,
+   3.9298996925354004
+  ],
+  "category": "hub_counter",
+  "outline": 0
+ },
+ "giant_fridge_tower": {
+  "file": "giant_fridge_tower.glb",
+  "tris": 2398,
+  "colors": 151,
+  "bbox_min": [
+   -23.199993133544922,
+   0.0,
+   -25.984371185302734
+  ],
+  "bbox_max": [
+   23.199993133544922,
+   58.000003814697266,
+   25.984371185302734
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_stove_tower": {
+  "file": "giant_stove_tower.glb",
+  "tris": 2270,
+  "colors": 126,
+  "bbox_min": [
+   -24.36008644104004,
+   0.0,
+   -25.33289337158203
+  ],
+  "bbox_max": [
+   24.36008644104004,
+   38.0,
+   25.33289337158203
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_oven_tower": {
+  "file": "giant_oven_tower.glb",
+  "tris": 542,
+  "colors": 124,
+  "bbox_min": [
+   -20.792259216308594,
+   0.0,
+   -24.408761978149414
+  ],
+  "bbox_max": [
+   20.792259216308594,
+   42.0,
+   24.408761978149414
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_jar_tall": {
+  "file": "giant_jar_tall.glb",
+  "tris": 168,
+  "colors": 13,
+  "bbox_min": [
+   -7.333333969116211,
+   0.0,
+   -7.333333969116211
+  ],
+  "bbox_max": [
+   7.333333969116211,
+   22.0,
+   7.333333969116211
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_jar_wide": {
+  "file": "giant_jar_wide.glb",
+  "tris": 168,
+  "colors": 14,
+  "bbox_min": [
+   -6.000000476837158,
+   0.0,
+   -6.000000476837158
+  ],
+  "bbox_max": [
+   6.000000476837158,
+   18.0,
+   6.000000476837158
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_crate_produce": {
+  "file": "giant_crate_produce.glb",
+  "tris": 2072,
+  "colors": 80,
+  "bbox_min": [
+   -7.999981880187988,
+   0.0,
+   -7.999999523162842
+  ],
+  "bbox_max": [
+   7.999981880187988,
+   7.386513710021973,
+   7.999999523162842
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_table_bistro": {
+  "file": "giant_table_bistro.glb",
+  "tris": 4422,
+  "colors": 144,
+  "bbox_min": [
+   -6.0,
+   -2.384185791015625e-07,
+   -6.0
+  ],
+  "bbox_max": [
+   6.0,
+   7.428798198699951,
+   6.0
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_coffee_mug": {
+  "file": "giant_coffee_mug.glb",
+  "tris": 108,
+  "colors": 13,
+  "bbox_min": [
+   -15.449275016784668,
+   0.0,
+   -20.47496223449707
+  ],
+  "bbox_max": [
+   15.449275016784668,
+   20.0,
+   20.47496223449707
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_stockpot": {
+  "file": "giant_stockpot.glb",
+  "tris": 370,
+  "colors": 18,
+  "bbox_min": [
+   -10.396713256835938,
+   0.0,
+   -13.0
+  ],
+  "bbox_max": [
+   10.396713256835938,
+   11.411170959472656,
+   13.0
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_cutting_board": {
+  "file": "giant_cutting_board.glb",
+  "tris": 120,
+  "colors": 6,
+  "bbox_min": [
+   -11.317071914672852,
+   0.0,
+   -16.0
+  ],
+  "bbox_max": [
+   11.317071914672852,
+   2.341463327407837,
+   16.0
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_frying_pan": {
+  "file": "giant_frying_pan.glb",
+  "tris": 200,
+  "colors": 14,
+  "bbox_min": [
+   -9.006138801574707,
+   0.0,
+   -13.999999046325684
+  ],
+  "bbox_max": [
+   9.006138801574707,
+   3.3054375648498535,
+   13.999999046325684
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "giant_ketchup_bottle": {
+  "file": "giant_ketchup_bottle.glb",
+  "tris": 96,
+  "colors": 7,
+  "bbox_min": [
+   -4.39885950088501,
+   0.0,
+   -5.079365253448486
+  ],
+  "bbox_max": [
+   4.39885950088501,
+   24.0,
+   5.079365253448486
+  ],
+  "category": "giant_prop",
+  "outline": 0
+ },
+ "base_boutique_roof": {
+  "file": "base_boutique_roof.glb",
+  "tris": 692,
+  "colors": 2,
+  "bbox_min": [
+   -20.183868408203125,
+   0.0,
+   -20.135704040527344
+  ],
+  "bbox_max": [
+   20.183868408203125,
+   7.849999904632568,
+   23.25
+  ],
+  "category": "base",
+  "outline": 0
+ }
+}

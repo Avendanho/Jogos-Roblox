@@ -1,0 +1,60 @@
+# ==============================================================================
+# DON'T DROP THE FOOD! — .gitignore
+# Mantém o repositório leve (~4 MB), seguro (ZERO chaves/segredos) e limpo!
+# ==============================================================================
+
+# --- Segredos & Credenciais (NUNCA versionar!) ---
+test_key.txt
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.curl
+
+# --- Builds & Arquivos Temporários do Roblox Studio / Rojo ---
+*.rbxl
+*.rbxlx
+*.rbxlx.lock
+*.rbxm
+*.rbxmx
+sourcemap.json
+validation_report.json
+
+# --- Kits 3D de Terceiros & Binários Pesados (670+ MB locais) ---
+# Nota: TODOS os modelos/texturas/ícones já estão publicados na nuvem do Roblox
+# e mapeados por AssetId em src/shared/Config/ — não é necessário subir esses
+# binários pesados para rodar ou programar o jogo!
+AssetsIA/
+assets/Models/
+assets/Isometric/
+assets/Side/
+assets/Previews/
+assets/KayKit_Restaurant_Bits_1.0_FREE/
+assets/blender/
+assets/exported/
+assets/hubkit/glb/
+assets/hubkit/blend/
+assets/kitchenkit/glb/
+assets/kitchenkit/blend/
+assets/kitchenkit/*.glb
+assets/kitchenkit/*.blend
+assets/hubkit/*.glb
+assets/hubkit/*.blend
+*.blend1
+*.fbx
+
+# --- Repositórios Auxiliares & Caches ---
+roblox-skills/
+temp_export/
+temp_validate/
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+
+# --- Sistema Operacional / IDEs ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*.log

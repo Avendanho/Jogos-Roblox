@@ -1,0 +1,13 @@
+{
+  "name": "dont-drop-the-food",
+  "version": "0.2.0",
+  "private": true,
+  "description": "DON'T DROP THE FOOD! — Extraction Tycoon Brainrot no Roblox (Micro-Chefs na Cozinha Gigante)",
+  "scripts": {
+    "validate": "node tools/validate_luau.js",
+    "serve": "rojo serve default.project.json",
+    "build": "rojo build default.project.json -o DontDropTheFood.rbxlx",
+    "upload:textures": "node assets/scripts/roblox/upload_stylized_textures_v2.js",
+    "upload:kitchenkit": "node assets/scripts/roblox/upload_kitchenkit.js"
+  }
+}
