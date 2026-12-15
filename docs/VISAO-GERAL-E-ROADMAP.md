@@ -73,5 +73,9 @@ A menor versão jogável, para testar se é divertido:
 ### Fase 4 — Conteúdo e lançamento
 - [ ] Demais mundos, mundo secreto, rotação e clima
 - [ ] Itens utilitários e placares
-- [ ] Visual final e celular
+- [ ] Versão para celular
 - [ ] Testes com vários jogadores e segurança
+
+### Fase 5 — Gráficos
+Por último. Só se adianta sobre uma funcionalidade já concluída.
+- [ ] Modelos, texturas, efeitos visuais e polimento da interface

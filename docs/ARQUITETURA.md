@@ -117,6 +117,7 @@ O código anterior às definições atuais está em `prototipo/`, apenas para co
 ## 9. Regras de trabalho
 
 - **Não escrever código** na fase de documentação. Implementar só quando o dono do projeto pedir explicitamente.
+- **Gráficos por último:** blocos e interface simples até as mecânicas funcionarem. Adiantar só sobre uma funcionalidade concluída (testada no Studio e aprovada).
 - **Nunca publicar o jogo** no Roblox sem autorização explícita do dono do projeto.
 - **Nunca commitar chaves de API** (usar `.env`, a partir de `.env.example`).
 - Trabalhar em branches e abrir Pull Request para `main`.

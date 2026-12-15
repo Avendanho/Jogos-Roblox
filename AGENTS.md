@@ -11,6 +11,7 @@ Jogo de **Roblox** feito por um grupo de amigos para aprender a desenvolver com 
 - Não escreva nem mova código sem pedirem claramente. Na dúvida se o pedido é de código ou de documento, pergunte.
 - Não invente regras. Só ✅ está decidido; 🟡 é a confirmar e ❓ está em aberto.
 - Não apague arquivos sem aprovação.
+- **Gráficos e efeitos por último;** antes disso, só sobre uma funcionalidade já concluída (testada e aprovada).
 - **Nunca publique o jogo** no Roblox sem autorização explícita.
 - Nunca commite chaves de API. Trabalhe em branches; commit e push só quando pedirem.
 
