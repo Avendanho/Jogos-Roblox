@@ -33,13 +33,12 @@ As regras de cada parte estão em [funcionalidades](../README.md#-documentação
 
 **Etapa inicial: definições e documentação.** Ainda não estamos codando.
 
-O repositório contém um **protótipo** gerado antes desta fase (`src/` e `assets/`). Ele não foi revisado e não representa funcionalidades prontas.
+O **protótipo** gerado antes desta fase está em `prototipo/`, apenas para consulta. Ele não foi revisado e não representa funcionalidades prontas. A pasta `src/` está vazia, à espera do código novo.
 
 ## 3. Perguntas em aberto para o protótipo
 
 1. ❓ O que acontece ao falhar no minigame? ([pilha](funcionalidades/pilha-e-equilibrio.md))
 2. ❓ Com pilha maior que 1, cada captura tem seu minigame? ([pilha](funcionalidades/pilha-e-equilibrio.md))
-3. ❓ Manter o protótipo ou recomeçar o código? ([arquitetura](ARQUITETURA.md))
 
 O primeiro mundo será escolhido pela equipe quando o desenvolvimento dele começar.
 

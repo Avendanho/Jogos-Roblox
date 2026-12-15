@@ -24,7 +24,7 @@ Isso vale também para o crescimento. Adicionar um **mob, item, atributo, mundo,
 ## 3. Estrutura de pastas (Rojo)
 
 ```text
-src/
+src/                         (ainda vazio)
 ├── shared/                  → ReplicatedStorage
 │   ├── Content/             # Definições: um arquivo por item de conteúdo
 │   │   ├── Foods/
@@ -110,9 +110,8 @@ Criar o arquivo basta: o `Registry` o encontra e confere os campos obrigatórios
 
 ## 8. O protótipo existente
 
-O `src/` atual foi gerado antes destas definições e não segue esta estrutura. **Recomendação:** recomeçar o código com esta arquitetura e consultar o protótipo só como referência, reaproveitando modelos e sons. O código dele não foi revisado linha a linha; a recomendação vem da mudança de escopo.
+O código anterior às definições atuais está em `prototipo/`, apenas para consulta e para reaproveitar modelos e sons. O Rojo não o sincroniza. O código novo começa em `src/`, hoje vazio, seguindo esta arquitetura.
 
-❓ Decisão pendente.
 
 
 ## 9. Regras de trabalho
