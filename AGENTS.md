@@ -12,6 +12,7 @@ Jogo de **Roblox** feito por um grupo de amigos para aprender a desenvolver com 
 - Não invente regras. Só ✅ está decidido; 🟡 é a confirmar e ❓ está em aberto.
 - Não apague arquivos sem aprovação.
 - **Gráficos e efeitos por último;** antes disso, só sobre uma funcionalidade já concluída (testada e aprovada).
+- **Ao finalizar uma funcionalidade sem os gráficos, anote o que falta** na seção `## 🎨 Gráficos pendentes` do documento dela em `docs/funcionalidades/`, em checklist. Marque o item quando ele for feito. É dessa lista que sai o trabalho da etapa de gráficos.
 - **Nunca publique o jogo** no Roblox sem autorização explícita.
 - Nunca commite chaves de API. Trabalhe em branches; commit e push só quando pedirem.
 
