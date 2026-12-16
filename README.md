@@ -40,3 +40,4 @@ Você é um **chef em miniatura** em uma cozinha gigante. Do outro lado do porta
 |---|---|
 | [🎨 Estilo Visual](docs/ESTILO-VISUAL.md) | Direção de arte, interface, áudio e modelos |
 | [🧩 Arquitetura](docs/ARQUITETURA.md) | Organização do código e regras de trabalho |
+| [🌿 Gitflow](GITFLOW.md) | Branches, testes e Pull Requests |

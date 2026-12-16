@@ -55,5 +55,6 @@ Ferramentas: Luau e **Rojo** (`default.project.json`). Antes de usar APIs do Rob
 | Regras de cada funcionalidade | [docs/funcionalidades/](docs/funcionalidades/) |
 | Estilo visual, interface, áudio e modelos | [docs/ESTILO-VISUAL.md](docs/ESTILO-VISUAL.md) |
 | Arquitetura | [docs/ARQUITETURA.md](docs/ARQUITETURA.md) |
+| Branches, testes e Pull Requests | [GITFLOW.md](GITFLOW.md) |
 
 **Leia o arquivo da funcionalidade antes de propor ou alterar algo nela.** Quando uma decisão mudar, atualize o `docs/` e, se ela aparece aqui, este arquivo.
