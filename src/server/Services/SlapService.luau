@@ -13,7 +13,26 @@ local RagdollService = require(script.Parent.RagdollService)
 
 local SlapService = {}
 
+local slappedEvent = Instance.new("BindableEvent")
+-- Dispara com (alvo, quemBateu) quando um tapa acerta. Ex.: a pilha escuta para cair.
+SlapService.Slapped = slappedEvent.Event
+
 local nextSlapAt: { [Player]: number } = {}
+-- Outros sistemas podem impedir alguém de dar tapa (ex.: durante o minigame). true = bloqueia.
+local blockers: { (player: Player) -> boolean } = {}
+
+function SlapService.AddBlocker(blocker: (player: Player) -> boolean)
+	table.insert(blockers, blocker)
+end
+
+local function isBlocked(player: Player): boolean
+	for _, blocker in blockers do
+		if blocker(player) then
+			return true
+		end
+	end
+	return false
+end
 
 local function flat(vector: Vector3): Vector3
 	return Vector3.new(vector.X, 0, vector.Z)
@@ -66,13 +85,14 @@ local function hit(character: Model)
 		local spin = Vector3.yAxis:Cross(direction) * Config.spin
 		RagdollService.Knock(target, arcVelocity(direction), spin, Config.ragdollSeconds)
 		Net.Event("SlapHit"):FireAllClients(target:GetPivot().Position)
+		slappedEvent:Fire(target, character)
 	end
 end
 
 local function onActivated(tool: Tool)
 	local character = tool.Parent
 	local player = character and Players:GetPlayerFromCharacter(character)
-	if not character or not player or RagdollService.IsRagdolled(character) then
+	if not character or not player or RagdollService.IsRagdolled(character) or isBlocked(player) then
 		return
 	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")

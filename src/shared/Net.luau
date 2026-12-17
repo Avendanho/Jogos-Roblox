@@ -9,6 +9,10 @@ local EVENTS: { string } = {
 	"SlapHit",
 	"DebugToggle", -- servidor → cliente: abre/fecha o painel debug (só para quem tem permissão)
 	"DebugAction", -- cliente → servidor: (nomeDaAção, ...argumentos), validado no servidor
+	"CaptureStart", -- servidor → cliente: (sessão, { captureSeconds, itemName }) começa o minigame
+	"CaptureResult", -- cliente → servidor: (sessão, venceu) resultado do minigame, validado no servidor
+	"CaptureEnd", -- servidor → cliente: (sessão, resultado) fecha o minigame ("won", "failed", "cancelled")
+	"StackNotice", -- servidor → cliente: (texto) aviso curto na tela
 }
 
 local Net = {}
