@@ -7,11 +7,39 @@ local Loader = require(script.Parent.Loader)
 local SCHEMAS: { [string]: { [string]: string } } = {
 	Items = { id = "string", name = "string" },
 	Stats = { id = "string", name = "string", order = "number" },
+	Rarities = { id = "string", name = "string", order = "number", weight = "number", baseValue = "number" },
+	Tiers = {
+		id = "string",
+		name = "string",
+		order = "number",
+		weight = "number",
+		valueMultiplier = "number",
+		strengthMultiplier = "number",
+	},
+	Sizes = {
+		id = "string",
+		name = "string",
+		order = "number",
+		weight = "number",
+		scale = "number",
+		valueMultiplier = "number",
+		strengthMultiplier = "number",
+	},
+	Foods = {
+		id = "string",
+		name = "string",
+		rarity = "string",
+		speed = "number",
+		strength = "number",
+		behaviors = "table",
+	},
 }
 
 -- Campos que apontam para ids de outra categoria (um id ou uma lista deles).
 -- Ex.: { category = "Mobs", field = "worlds", target = "Worlds" }
-local REFERENCES: { { category: string, field: string, target: string } } = {}
+local REFERENCES: { { category: string, field: string, target: string } } = {
+	{ category = "Foods", field = "rarity", target = "Rarities" },
+}
 
 local Registry = {}
 
