@@ -26,10 +26,27 @@ Equilibrar é uma etapa da **captura**. Depois de vencer, não há minigame na v
 
 Como na pesca do Stardew Valley: a comida balança sozinha pela barra, o jogador move a zona verde para mantê-la dentro e uma barra de progresso enche enquanto consegue. Os controles no PC e no celular ainda serão definidos.
 
+## Implementação atual
+- ✅ O [tapa](tapa.md) derruba a pilha inteira.
+- ✅ O limite da pilha pode ser mudado pelo [modo debug](../ARQUITETURA.md#modo-debug).
+- ✅ Quando a captura não termina em vitória (falha, tapa ou morte), a comida **cai no lugar onde o jogador estava**, e não onde ele apertou E. Qualquer um pode pegá-la, e o ponto original renasce com outra comida.
+- 🟡 **Falhar no minigame** cancela a captura e a pilha atual é mantida.
+- 🟡 Com pilha maior que 1, **cada captura tem o seu minigame**.
+- 🟡 **Levar um tapa durante o minigame** cancela a captura. Durante o minigame, o jogador não dá tapa.
+- 🟡 **Comida caída no chão** também exige o minigame e some 15 s depois de cair. Errar o minigame não renova o prazo.
+- 🟡 **Morrer ou sair do jogo** derruba a pilha.
+- Os números estão em `src/shared/Config/Stack.luau` e `Balance.luau`. Os blocos de teste, em `Placeholders.luau` (**desligar antes de publicar**).
+
+## 🎨 Gráficos pendentes
+Código e testes concluídos. Para a etapa de gráficos:
+
+- [ ] Modelos das comidas no lugar dos blocos de teste
+- [ ] Animação ou pose do personagem segurando a pilha (hoje ela flutua à frente dele)
+- [ ] Balanço da pilha ao correr
+- [ ] Interface do minigame (hoje são barras simples) e do contador da pilha
+- [ ] Sons e efeitos de começar, vencer e falhar no minigame
+- [ ] Efeito da pilha caindo e da comida sumindo no chão
+
 ## Em aberto
-- ❓ O que acontece se o jogador **falhar**: a comida foge? Ele cai?
-- ❓ Com uma pilha maior que 1, cada nova captura tem seu minigame? Falhar derruba as anteriores?
-- ❓ Um [tapa](tapa.md) durante o minigame cancela a captura?
-- ❓ Comida pega do chão também exige o minigame?
 - ❓ Limite máximo da pilha.
 - ❓ A força deixa o equilíbrio mais fácil?
