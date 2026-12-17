@@ -58,7 +58,16 @@ Como o sorteio funciona 🟡:
 - ✅ É **fujona**: cria perninhas e sai correndo.
 - ✅ Corre por **X segundos** (valor em configuração). Se ninguém pegar a tempo, ela **escapa**: o objeto é destruído e aparece uma **fumaça animada** no lugar dela.
 - ✅ Quando a comida escapa, o jogador que a deixou cair recebe um **pop-up oferecendo aumento de velocidade** por Robux (ver abaixo).
-- ❓ O dono anterior pode pegar de volta?
+- ✅ A comida que escapa dispara um sinal com o jogador responsável, para o pop-up de oferta (próxima etapa).
+- 🟡 Valores em `src/shared/Config/Foods.luau` (`runaway`, `smoke`) e `Stack.luau` (`droppedLifetime`, 15 s, que **não renova** se o jogador errar o minigame de novo).
+- 🟡 Toda comida derrubada foge, mesmo as que normalmente não fogem. Quem a derrubou também pode pegá-la de volta.
+- 🟡 Uma comida encurralada num canto, com o jogador perto, pode ficar parada: nas paredes ela desliza e contorna.
+
+## Despawn por perseguição ✅
+Para as comidas **selvagens** não sobrecarregarem o mapa: quando um jogador fica perto de uma delas, um cronômetro acumula, e ao chegar no limite ela **desaparece com fumaça** e outra nasce no lugar.
+
+- 🟡 "Perto" é a menos de 20 studs; some com 12 s acumulados; o tempo zera se ninguém chegar perto por 6 s (`chase` em `Config/Foods.luau`).
+- Não vale enquanto a comida está no minigame, na pilha ou já correndo depois de cair.
 
 ## Pop-ups de oferta ✅
 Aparecem no **topo-centro da tela**, no mesmo estilo e no mesmo lugar, e oferecem vantagem por Robux. Ao clicar, abre a tela de pagamento do Roblox.
@@ -98,6 +107,9 @@ Código e testes concluídos até aqui (falta a fuga e os pop-ups, nas próximas
 - [ ] Evitar que os nomes das comidas fiquem sobrepostos quando elas estão juntas
 - [ ] Animação de andar e de correr/fugir
 - [ ] Efeito de nascer
+- [ ] Perninhas da comida que foge (hoje são duas peças simples)
+- [ ] Fumaça ao escapar ou desaparecer (hoje é uma nuvem branca simples)
+- [ ] Animação de tentar levantar sem força (hoje é uma pose de agachar; a pilha atravessa os braços)
 
 ## Aparência
 - ✅ Cartoon, com olhos, sobrancelhas, boca, pernas e **contorno preto**. Ver [Estilo Visual](../ESTILO-VISUAL.md).

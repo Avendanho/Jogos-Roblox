@@ -19,6 +19,8 @@ export type CaptureOptions = {
 	-- Chamado antes do minigame: false nega a captura (ex.: falta de força). A mensagem é opcional.
 	canCapture: ((player: Player, item: PVInstance) -> (boolean, string?))?,
 	droppedLifetime: number?, -- segundos no chão até sumir; nil = padrão de Config/Stack
+	-- Chamado quando o prazo no chão acaba (ex.: fumaça). Deve destruir o item; se não, o serviço destrói.
+	onExpire: ((item: PVInstance) -> ())?,
 }
 
 type PartState = { CanCollide: boolean, CanQuery: boolean, CanTouch: boolean, Massless: boolean }
@@ -211,9 +213,30 @@ local function scheduleExpiry(entry: Entry)
 	task.delay(math.max(0, entry.expiresAt - os.clock()), function()
 		if entries[entry.item] == entry and entry.expireToken == token and entry.state == "free" then
 			expiredEvent:Fire(entry.item)
-			entry.item:Destroy() -- o Destroying limpa o registro
+			local onExpire = entry.options.onExpire
+			if onExpire then
+				local ok, err = pcall(onExpire, entry.item)
+				if not ok then
+					warn(`onExpire falhou: {err}`)
+				end
+			end
+			if entries[entry.item] == entry then
+				entry.item:Destroy() -- o Destroying limpa o registro
+			end
 		end
 	end)
+end
+
+-- Passa a tratar o item como comida derrubada (some no prazo), sem mexer nele.
+-- Ex.: comida que alguém tentou levantar sem força. Se já estava derrubada, o prazo não renova.
+function StackService.MarkDropped(item: Instance)
+	local entry = entries[item]
+	if not entry or entry.state ~= "free" or entry.dropped then
+		return
+	end
+	entry.dropped = true
+	entry.expiresAt = os.clock() + (entry.options.droppedLifetime or Config.droppedLifetime)
+	scheduleExpiry(entry)
 end
 
 local function makeFree(entry: Entry)

@@ -117,12 +117,6 @@ local function buildDebugSection(container: Frame, send: (string, ...any) -> ())
 	end)
 	reset.LayoutOrder = 100
 	reset.Parent = limitRow
-
-	local placeholderRow = row("Placeholders", 2, container)
-	local refill = DebugController.Button("Refill", "Repor blocos", 140, function()
-		send("placeholders.refill")
-	end)
-	refill.Parent = placeholderRow
 end
 
 function StackController.Start()

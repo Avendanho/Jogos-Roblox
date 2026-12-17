@@ -1,12 +1,17 @@
 -- Seção "Comidas" do painel debug: escolher comida, tier e tamanho e criar à frente do jogador,
--- limpar todas e simular o sorteio (o resultado sai no Output do servidor).
+-- limpar todas, simular o sorteio (o resultado sai no Output do servidor) e soltar a pilha.
+-- Também toca a animação de tentar levantar comida sem força.
 -- Só envia intenções; quem valida e aplica é o FoodService.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Registry = require(ReplicatedStorage.shared.Registry)
+local Net = require(ReplicatedStorage.shared.Net)
 local TextStyle = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("TextStyle"))
 local DebugController = require(script.Parent.DebugController)
+local Animation = script.Parent.Parent:WaitForChild("Animation")
+local PoseAnimator = require(Animation:WaitForChild("PoseAnimator"))
+local StruggleLift = require(Animation:WaitForChild("StruggleLift"))
 
 local FoodController = {}
 
@@ -106,9 +111,24 @@ local function buildDebugSection(container: Frame, send: (string, ...any) -> ())
 	end)
 	simulate.LayoutOrder = 3
 	simulate.Parent = actions
+
+	local more = row("More", 5, container)
+	local drop = DebugController.Button("DropStack", "Soltar a pilha", 150, function()
+		send("foods.dropStack")
+	end)
+	drop.Parent = more
+end
+
+-- Tentativa de levantar sem força: toca em todos os clientes, inclusive no de quem tentou.
+-- O personagem chega nil se ainda não foi carregado neste cliente (streaming).
+local function onStruggle(character: Model?, seconds: any)
+	if character and type(seconds) == "number" and seconds > 0 then
+		PoseAnimator.Play(character, StruggleLift.Build(seconds))
+	end
 end
 
 function FoodController.Start()
+	Net.Event("FoodStruggle").OnClientEvent:Connect(onStruggle)
 	DebugController.AddSection({
 		id = "Foods",
 		title = "Comidas",
