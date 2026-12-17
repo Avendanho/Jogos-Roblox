@@ -108,6 +108,13 @@ Criar o arquivo basta: o `Registry` o encontra e confere os campos obrigatórios
 | **Character Controller Library** | **Testar**, sem depender dela ainda | O Roblox a recomenda para jogos novos, mas está em beta. |
 | **Ragdoll** | Usar as juntas atuais (`AnimationConstraint`) | Tutoriais antigos que trocam `Motor6D` deixaram de valer para avatares R15. |
 
+### Modo debug
+
+- ✅ O jogo terá um **modo debug**, ativado por um comando específico, para facilitar os testes durante o desenvolvimento (por exemplo, aumentar e reduzir atributos).
+- ✅ É **só para desenvolvimento**: jogadores comuns não podem ter acesso.
+- ✅ Abre e fecha digitando `/debug` no chat. É liberado no Studio e para os UserIds listados em `src/server/Config/DebugAccess.luau`, e o servidor confere a permissão em toda ação.
+- ✅ Cada sistema novo acrescenta os próprios controles ao painel: `DebugController.AddSection` no cliente e `DebugService.RegisterAction` no servidor.
+
 ## 8. O protótipo existente
 
 O código anterior às definições atuais está em `prototipo/`, apenas para consulta e para reaproveitar modelos e sons. O Rojo não o sincroniza. O código novo começa em `src/`, hoje vazio, seguindo esta arquitetura.

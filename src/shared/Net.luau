@@ -3,7 +3,13 @@
 local RunService = game:GetService("RunService")
 
 -- Acrescente o nome de cada evento novo nesta lista.
-local EVENTS: { string } = { "RagdollLaunch", "SlapSwing", "SlapHit" }
+local EVENTS: { string } = {
+	"RagdollLaunch",
+	"SlapSwing",
+	"SlapHit",
+	"DebugToggle", -- servidor → cliente: abre/fecha o painel debug (só para quem tem permissão)
+	"DebugAction", -- cliente → servidor: (nomeDaAção, ...argumentos), validado no servidor
+}
 
 local Net = {}
 

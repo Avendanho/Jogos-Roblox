@@ -6,6 +6,7 @@ local Loader = require(script.Parent.Loader)
 -- Campos obrigatórios de cada categoria e o tipo de cada um.
 local SCHEMAS: { [string]: { [string]: string } } = {
 	Items = { id = "string", name = "string" },
+	Stats = { id = "string", name = "string", order = "number" },
 }
 
 -- Campos que apontam para ids de outra categoria (um id ou uma lista deles).
