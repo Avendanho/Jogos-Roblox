@@ -33,6 +33,8 @@
 ## 5. Interface e áudio
 - ✅ O jogador entra **direto no jogo**, sem menu inicial, na frente da própria base.
 - ✅ Interface limpa, responsiva, 100% em português, sem texto cortado e sem cobrir a barra superior do Roblox.
+- ✅ Toda a interface é **chamativa, com ícones e cores**, para dar vontade de evoluir ou de gastar com Robux.
+- ✅ **Prioridade: retorno visual.** Pegar algo raro ou progredir sempre tem uma resposta forte na tela.
 - ✅ Músicas longas (60 a 180 s), leves, com botão de silenciar.
 
 ## 6. Modelos 3D

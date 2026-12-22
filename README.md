@@ -26,6 +26,7 @@ Você é um **chef em miniatura** em uma cozinha gigante. Do outro lado do porta
 | Documento | O que tem |
 |---|---|
 | [🍓 Comidas](docs/funcionalidades/comidas.md) | Os mobs: peso, velocidade, raridade e fuga |
+| [📖 Catálogo de Comidas](docs/funcionalidades/catalogo-comidas.md) | As 90 comidas, por mundo, seção e raridade |
 | [⚖️ Pilha e Equilíbrio](docs/funcionalidades/pilha-e-equilibrio.md) | O minigame que dá nome ao jogo |
 | [👋 Tapa](docs/funcionalidades/tapa.md) | PvP, ragdoll e zona segura |
 | [🏠 Base](docs/funcionalidades/base.md) | Renda, coleta e limite |

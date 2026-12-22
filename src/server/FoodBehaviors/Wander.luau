@@ -6,7 +6,7 @@
 
 local Wander = {}
 
-function Wander.Step(mob, memory, _dt: number, world): Vector3?
+function Wander.Step(mob, memory, dt: number, world): Vector3?
 	local config = world.config.wander
 	if not memory.target then
 		if world.now < (memory.waitUntil or 0) then
@@ -23,7 +23,9 @@ function Wander.Step(mob, memory, _dt: number, world): Vector3?
 		memory.waitUntil = world.now + world.rng:NextNumber(config.pause[1], config.pause[2])
 		return Vector3.zero
 	end
-	return offset.Unit * mob.speed * (mob.wanderSpeedFactor or config.speedFactor)
+	-- Não passa do ponto em um passo só: comida rápida ficaria indo e voltando em volta dele.
+	local speed = mob.speed * (mob.wanderSpeedFactor or config.speedFactor)
+	return offset.Unit * math.min(speed, offset.Magnitude / math.max(dt, 1e-3))
 end
 
 return Wander

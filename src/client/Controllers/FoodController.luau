@@ -1,4 +1,4 @@
--- Seção "Comidas" do painel debug: escolher comida, tier e tamanho e criar à frente do jogador,
+-- Seção "Comidas" do painel debug: escolher a comida e criar à frente do jogador,
 -- limpar todas, simular o sorteio (o resultado sai no Output do servidor) e soltar a pilha.
 -- Também toca a animação de tentar levantar comida sem força.
 -- Só envia intenções; quem valida e aplica é o FoodService.
@@ -92,12 +92,10 @@ local function buildDebugSection(container: Frame, send: (string, ...any) -> ())
 	layout.Parent = container
 
 	local food = selector("Comida", 1, sorted("Foods"), container)
-	local tier = selector("Tier", 2, sorted("Tiers"), container)
-	local size = selector("Tamanho", 3, sorted("Sizes"), container)
 
-	local actions = row("Actions", 4, container)
+	local actions = row("Actions", 2, container)
 	local spawnButton = DebugController.Button("Spawn", "Criar", 80, function()
-		send("foods.spawn", food(), tier(), size())
+		send("foods.spawn", food())
 	end)
 	spawnButton.LayoutOrder = 1
 	spawnButton.Parent = actions
@@ -112,7 +110,7 @@ local function buildDebugSection(container: Frame, send: (string, ...any) -> ())
 	simulate.LayoutOrder = 3
 	simulate.Parent = actions
 
-	local more = row("More", 5, container)
+	local more = row("More", 3, container)
 	local drop = DebugController.Button("DropStack", "Soltar a pilha", 150, function()
 		send("foods.dropStack")
 	end)

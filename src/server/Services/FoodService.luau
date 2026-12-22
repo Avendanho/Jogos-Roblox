@@ -4,6 +4,7 @@
 -- ou fujona (caiu da pilha ou alguém tentou levantar sem força; corre até o prazo e escapa).
 -- Quando alguém começa a pegá-la, ela para de andar. O movimento é feito aqui, no servidor:
 -- o bloco fica ancorado e anda sobre o chão (raycast).
+-- O tier e o tamanho não existem aqui: só são sorteados na entrega na base.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -49,8 +50,7 @@ type Mob = {
 type Food = {
 	model: Model,
 	root: BasePart,
-	result: FoodRoll.Result,
-	required: number, -- força exigida
+	result: FoodRoll.FoodResult,
 	wild: boolean, -- ocupa uma vaga do spawner
 	culprit: Player?, -- quem a deixou cair ou tentou levantar (fujonas)
 	mob: Mob?,
@@ -185,11 +185,7 @@ local world = {
 
 -- Modelo provisório -------------------------------------------------------------
 
-local function describe(result: FoodRoll.Result): string
-	return `{result.food.name} {result.tier.name} ({result.size.name})`
-end
-
-local function makeLabel(body: BasePart, result: FoodRoll.Result)
+local function makeLabel(body: BasePart, result: FoodRoll.FoodResult)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Label"
 	gui.Adornee = body
@@ -215,18 +211,18 @@ local function makeLabel(body: BasePart, result: FoodRoll.Result)
 		label.Parent = gui
 	end
 	line("Name", result.food.name, Color3.new(1, 1, 1), 0, 20)
-	line("Details", `{result.tier.name} · {result.size.name}`, result.tier.color or Color3.new(1, 1, 1), 0.5, 14)
+	line("Rarity", result.rarity.name, result.rarity.color, 0.5, 14)
 	gui.Parent = body
 end
 
-local function createModel(result: FoodRoll.Result): Model
+local function createModel(result: FoodRoll.FoodResult): Model
 	local model = Instance.new("Model")
 	model.Name = result.food.name
 
 	local body = Instance.new("Part")
 	body.Name = "Body"
-	body.Size = Config.bodySize * result.size.scale
-	body.Color = result.tier.color or result.food.color
+	body.Size = Config.bodySize * result.food.scale
+	body.Color = result.food.color
 	body.Anchored = true
 	body.TopSurface = Enum.SurfaceType.Smooth
 	body.BottomSurface = Enum.SurfaceType.Smooth
@@ -237,10 +233,6 @@ local function createModel(result: FoodRoll.Result): Model
 	local names = Config.attributes
 	model:SetAttribute(names.food, result.food.id)
 	model:SetAttribute(names.rarity, result.rarity.id)
-	model:SetAttribute(names.tier, result.tier.id)
-	model:SetAttribute(names.size, result.size.id)
-	model:SetAttribute(names.value, FoodRoll.Value(result))
-	model:SetAttribute(names.strength, FoodRoll.RequiredStrength(result))
 	return model
 end
 
@@ -435,7 +427,7 @@ local function makeRunaway(food: Food, culprit: Player?)
 end
 
 -- Põe a comida no mundo, de pé sobre `ground` (ponto no chão). Nasce selvagem.
-local function spawnFood(result: FoodRoll.Result, ground: Vector3): Model
+local function spawnFood(result: FoodRoll.FoodResult, ground: Vector3): Model
 	local model = createModel(result)
 	local body = model.PrimaryPart :: BasePart
 	model:PivotTo(CFrame.new(ground + Vector3.yAxis * body.Size.Y / 2) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0))
@@ -446,7 +438,6 @@ local function spawnFood(result: FoodRoll.Result, ground: Vector3): Model
 		model = model,
 		root = body,
 		result = result,
-		required = FoodRoll.RequiredStrength(result),
 		wild = true,
 		culprit = nil,
 		mob = nil,
@@ -459,15 +450,15 @@ local function spawnFood(result: FoodRoll.Result, ground: Vector3): Model
 	aliveCount += 1
 
 	StackService.AddCapturable(model, {
-		name = describe(result),
+		name = result.food.name,
 		captureSeconds = result.rarity.captureSeconds,
 		canCapture = function(player: Player)
 			-- Quem está tentando levantar não começa outra captura; a comida dele fica protegida.
 			if struggles[player] or protectedFoods[model] then
 				return false
 			end
-			-- Só força é conferida; velocidade é física (quem não alcança, não pega).
-			if StatService.Get(player, "strength") >= food.required then
+			-- Só a força real é conferida; velocidade é física (quem não alcança, não pega).
+			if StatService.GetReal(player, "strength") >= result.food.strength then
 				return true
 			end
 			FoodService.StartStruggle(player, food)
@@ -483,7 +474,7 @@ local function spawnRolled(): Model?
 	if not ground then
 		return nil
 	end
-	return spawnFood(roller:Roll(rng, os.clock()), ground)
+	return spawnFood(roller:RollFood(rng, os.clock()), ground)
 end
 
 -- Sem força para levantar --------------------------------------------------------
@@ -644,27 +635,16 @@ end
 
 -- API -----------------------------------------------------------------------------
 
--- Valor (dinheiro) de uma comida, para a base. Lê o que foi calculado ao nascer.
-function FoodService.GetValue(item: Instance): number?
-	local value = item:GetAttribute(Config.attributes.value)
-	return if type(value) == "number" then value else nil
+-- Definição (Content/Foods) de uma comida do mundo ou da pilha; nil se o item não for comida.
+function FoodService.GetDefinition(item: Instance): any?
+	local food = foods[item]
+	return if food then food.result.food else nil
 end
 
-function FoodService.GetRequiredStrength(item: Instance): number?
-	local value = item:GetAttribute(Config.attributes.strength)
-	return if type(value) == "number" then value else nil
-end
-
--- Calcula valor e força de uma combinação de ids, sem criar nada.
-function FoodService.Compute(foodId: string, tierId: string, sizeId: string): (number, number)
-	local food = Registry.Get("Foods", foodId)
-	local result = {
-		food = food,
-		rarity = Registry.Get("Rarities", food.rarity),
-		tier = Registry.Get("Tiers", tierId),
-		size = Registry.Get("Sizes", sizeId),
-	}
-	return FoodRoll.Value(result), FoodRoll.RequiredStrength(result)
+-- Valor (dinheiro) de uma comida com o tier e o tamanho revelados na base.
+function FoodService.ComputeValue(foodId: string, tierId: string, sizeId: string): number
+	local rarity = Registry.Get("Rarities", Registry.Get("Foods", foodId).rarity)
+	return FoodRoll.Value(rarity, Registry.Get("Tiers", tierId), Registry.Get("Sizes", sizeId))
 end
 
 -- Apaga todas as comidas que ninguém está segurando (selvagens, fujonas e caídas).
@@ -683,8 +663,8 @@ local function isId(category: string, value: any): boolean
 	return type(value) == "string" and #value <= 64 and Registry.GetAll(category)[value] ~= nil
 end
 
-local function debugSpawn(player: Player, foodId: any, tierId: any, sizeId: any)
-	if not (isId("Foods", foodId) and isId("Tiers", tierId) and isId("Sizes", sizeId)) then
+local function debugSpawn(player: Player, foodId: any)
+	if not isId("Foods", foodId) then
 		return
 	end
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -692,19 +672,13 @@ local function debugSpawn(player: Player, foodId: any, tierId: any, sizeId: any)
 		return
 	end
 	local food = Registry.Get("Foods", foodId)
-	local result = {
-		food = food,
-		rarity = Registry.Get("Rarities", food.rarity),
-		tier = Registry.Get("Tiers", tierId),
-		size = Registry.Get("Sizes", sizeId),
-	}
 	-- À frente do jogador, mas sempre dentro da área.
-	local margin = math.max(Config.bodySize.X, Config.bodySize.Z) * result.size.scale / 2
+	local margin = math.max(Config.bodySize.X, Config.bodySize.Z) * food.scale / 2
 	local point = clampToArea(root.Position + flat(root.CFrame.LookVector) * Config.debugSpawnDistance, margin)
 	refreshRayFilter()
 	local y = groundAt(point, root.Position.Y, Config.groundSearch, Config.groundSearch)
 	if y then
-		spawnFood(result, Vector3.new(point.X, y, point.Z))
+		spawnFood({ food = food, rarity = Registry.Get("Rarities", food.rarity) }, Vector3.new(point.X, y, point.Z))
 	end
 end
 
@@ -730,16 +704,18 @@ local function sorted(category: string): { any }
 	return list
 end
 
--- Roda o sorteio puro (sem proteção contra azar) e imprime a distribuição no Output do servidor.
+-- Roda os dois sorteios puros (sem proteção contra azar) e imprime a distribuição no Output do servidor.
 local function simulate()
 	local simulation = FoodRoll.new(FoodService.Definitions())
 	local simRng = Random.new()
 	local total = Config.simulateRolls
 	local counts = { rarity = {}, food = {}, tier = {}, size = {} }
 	for _ = 1, total do
-		local result = simulation:Roll(simRng)
+		local food = simulation:RollFood(simRng)
+		local variant = simulation:RollVariant(simRng)
+		local result = { rarity = food.rarity, food = food.food, tier = variant.tier, size = variant.size }
 		for key, bucket in counts do
-			local definition = (result :: any)[key]
+			local definition = result[key]
 			bucket[definition] = (bucket[definition] or 0) + 1
 		end
 	end

@@ -1,20 +1,31 @@
 -- Lê as definições de Content/, valida e entrega por id.
 -- Nova categoria: criar a pasta em Content/ e acrescentar uma linha em SCHEMAS.
+-- Regras além do tipo dos campos (ex.: faixa de força) ficam em ContentRules.
 
 local Loader = require(script.Parent.Loader)
+local ContentRules = require(script.Parent.ContentRules)
 
--- Campos obrigatórios de cada categoria e o tipo de cada um.
+-- Campos obrigatórios de cada categoria e o tipo (typeof) de cada um.
 local SCHEMAS: { [string]: { [string]: string } } = {
 	Items = { id = "string", name = "string" },
-	Stats = { id = "string", name = "string", order = "number" },
-	Rarities = { id = "string", name = "string", order = "number", weight = "number", baseValue = "number" },
+	Stats = { id = "string", name = "string", order = "number", color = "Color3", real = "table" },
+	Rarities = {
+		id = "string",
+		name = "string",
+		order = "number",
+		weight = "number",
+		baseValue = "number",
+		minStrength = "number",
+		maxStrength = "number",
+		captureSeconds = "number",
+		color = "Color3",
+	},
 	Tiers = {
 		id = "string",
 		name = "string",
 		order = "number",
 		weight = "number",
 		valueMultiplier = "number",
-		strengthMultiplier = "number",
 	},
 	Sizes = {
 		id = "string",
@@ -23,7 +34,6 @@ local SCHEMAS: { [string]: { [string]: string } } = {
 		weight = "number",
 		scale = "number",
 		valueMultiplier = "number",
-		strengthMultiplier = "number",
 	},
 	Foods = {
 		id = "string",
@@ -32,6 +42,8 @@ local SCHEMAS: { [string]: { [string]: string } } = {
 		speed = "number",
 		strength = "number",
 		behaviors = "table",
+		scale = "number",
+		color = "Color3",
 	},
 }
 
@@ -50,7 +62,7 @@ local function loadCategory(folder: Instance, schema: { [string]: string })
 	for _, module in Loader.GetModules(folder) do
 		local definition = (require :: any)(module)
 		for field, expected in schema do
-			local actual = type(definition[field])
+			local actual = typeof(definition[field])
 			assert(actual == expected, `{folder.Name}/{module.Name}: campo "{field}" deveria ser {expected}, é {actual}`)
 		end
 		assert(not entries[definition.id], `{folder.Name}/{module.Name}: id repetido "{definition.id}"`)
@@ -71,6 +83,16 @@ local function checkReferences(loaded: { [string]: { [string]: any } })
 	end
 end
 
+-- Falha cedo se uma definição quebra uma regra da categoria dela.
+local function checkRules(loaded: { [string]: { [string]: any } })
+	for category, rule in ContentRules do
+		for id, definition in loaded[category] do
+			local ok, err = pcall(rule, definition, loaded)
+			assert(ok, `{category}/{id}: {err}`)
+		end
+	end
+end
+
 local function getContent()
 	if not content then
 		local folder = script.Parent:FindFirstChild("Content")
@@ -81,6 +103,7 @@ local function getContent()
 			loaded[category] = if categoryFolder then loadCategory(categoryFolder, schema) else {}
 		end
 		checkReferences(loaded)
+		checkRules(loaded)
 		content = loaded
 	end
 	return content :: { [string]: { [string]: any } }
