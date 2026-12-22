@@ -1,7 +1,7 @@
 -- Blocos provisórios para testar a pilha antes das comidas de verdade.
 -- Aparecem também no jogo publicado, enquanto não houver comidas.
 return {
-	enabled = true,
+	enabled = false, -- desligado: as comidas de verdade (FoodService) tomaram o lugar
 	name = "Bloco",
 	folder = "StackPlaceholders", -- pasta no Workspace
 	size = Vector3.new(1.5, 1.5, 1.5),

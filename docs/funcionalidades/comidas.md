@@ -40,21 +40,64 @@ O **valor** de cada comida é calculado a partir das três: raridade, tier e tam
 - ✅ Quando aparece uma comida **Arco-íris**, surge um **aviso bem chamativo na tela**, para os jogadores correrem atrás dela.
 - ❓ A fórmula do valor e os multiplicadores de cada escala.
 
-### Sorteio 🟡
-Ideia inicial, com faixas e chances ainda por definir:
+### Raridade e sorteio
+- ✅ A **raridade** é a faixa do sorteio: cada faixa agrupa um conjunto de comidas.
+- 🟡 Faixas: Comum, Incomum, Rara, Épica e Lendária.
+
+Como o sorteio funciona 🟡:
 
 1. O gerador sorteia um número.
-2. O número cai em uma **faixa**, e cada faixa contém um grupo de comidas (por exemplo, a banana está na faixa de 0 a 10).
+2. O número cai em uma **faixa** (raridade), e cada faixa contém um grupo de comidas.
 3. Sorteia-se um segundo número, dentro da quantidade de comidas da faixa: ele é o **índice** da comida que aparece.
+4. Tier e tamanho são sorteados do mesmo jeito.
 
-- ❓ As faixas, e como tier e tamanho são sorteados.
+- ❓ As larguras das faixas (chances), e se há proteção contra azar.
 
 ## Comida derrubada
-- ✅ Depois de um [tapa](tapa.md), ela fica disponível para outros jogadores pegarem.
+- ✅ Cai da pilha quando o jogador leva um [tapa](tapa.md) ou **falha no minigame**, e fica disponível para outros jogadores pegarem.
 - ✅ É **fujona**: cria perninhas e sai correndo.
-- ✅ **Some** se ninguém pegar em X segundos.
-- ❓ Valor de X.
+- ✅ Corre por **X segundos** (valor em configuração). Se ninguém pegar a tempo, ela **escapa**: o objeto é destruído e aparece uma **fumaça animada** no lugar dela.
+- ✅ Quando a comida escapa, o jogador que a deixou cair recebe um **pop-up oferecendo aumento de velocidade** por Robux (ver abaixo).
 - ❓ O dono anterior pode pegar de volta?
+
+## Pop-ups de oferta ✅
+Aparecem no **topo-centro da tela**, no mesmo estilo e no mesmo lugar, e oferecem vantagem por Robux. Ao clicar, abre a tela de pagamento do Roblox.
+
+| Quando aparece | Texto | Oferece |
+|---|---|---|
+| Tenta pegar uma comida e **não tem força suficiente** | Avisa que não teve força suficiente | Aumento de **força** |
+| Deixa uma comida **escapar** | Avisa que a comida fugiu | Aumento de **velocidade** |
+
+- ✅ Nunca mostra quanto a comida exigia: o botão oferece "+X de força", não o requisito.
+- ✅ Nesta fase a compra é **de mentira** (produto de teste em configuração, nada é cobrado), para podermos testar. Os produtos reais são criados depois, com autorização.
+- 🟡 O pop-up some sozinho depois de alguns segundos.
+
+## Primeiras comidas 🟡
+Números provisórios, para ajustar jogando. O jogador começa com 16 de velocidade de corrida.
+
+| Comida | Raridade | Velocidade | Foge? | Força base |
+|---|---|---|---|---|
+| Banana | Comum | 8 | não | 1 |
+| Maçã | Comum | 10 | não | 1 |
+| Morango | Incomum | 14 | não | 5 |
+| Kiwi | Rara | 24 | sim | 20 |
+| Abacaxi | Épica | 32 | sim | 60 |
+
+- ✅ **Força exigida** = força base × multiplicador do tier × multiplicador do tamanho (arredondado para cima). O jogador começa com 1 de força, então Banana e Maçã comuns, pequenas ou médias, não exigem treino.
+- ✅ O **valor** (dinheiro) usa a mesma ideia, com a raridade no lugar da força base.
+- 🟡 Os multiplicadores, as chances de cada faixa e a **proteção contra azar** (se passar 120 s sem nascer comida Rara ou melhor, a próxima sorteada é no mínimo Rara; nunca vale para o tier) estão nas definições em `src/shared/Content/` e em `src/shared/Config/Foods.luau`.
+- ✅ O debug tem a seção **Comidas**: criar uma comida escolhida, limpar todas e simular o sorteio para ver as chances.
+
+Nesta fase as comidas são **blocos placeholder** com o nome em cima.
+
+## 🎨 Gráficos pendentes
+Código e testes concluídos até aqui (falta a fuga e os pop-ups, nas próximas etapas). Para a etapa de gráficos:
+
+- [ ] Modelos cartoon das 5 comidas, com olhos, sobrancelhas, boca, pernas e contorno preto
+- [ ] Visual de cada tier (hoje só muda a cor do bloco)
+- [ ] Evitar que os nomes das comidas fiquem sobrepostos quando elas estão juntas
+- [ ] Animação de andar e de correr/fugir
+- [ ] Efeito de nascer
 
 ## Aparência
 - ✅ Cartoon, com olhos, sobrancelhas, boca, pernas e **contorno preto**. Ver [Estilo Visual](../ESTILO-VISUAL.md).

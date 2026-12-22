@@ -657,6 +657,12 @@ function StackService.IsCapturable(item: Instance): boolean
 	return entries[item] ~= nil
 end
 
+-- "free" (no mundo), "reserved" (no minigame), "stacked" (na pilha) ou nil (não registrado).
+function StackService.GetItemState(item: Instance): string?
+	local entry = entries[item]
+	return if entry then entry.state else nil
+end
+
 -- Jogadores --------------------------------------------------------------------
 
 -- Morte, respawn e saída: nada fica preso ao personagem nem reservado.

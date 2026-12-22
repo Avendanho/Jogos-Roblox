@@ -12,5 +12,6 @@
 
 ## Compras com Robux
 - ✅ Aumento de [atributos](atributos-e-progressao.md).
+- ✅ Oferecidos por [pop-ups](comidas.md#pop-ups-de-oferta-) quando o jogador não tem força para pegar uma comida ou deixa uma escapar.
 - ❓ Outros produtos.
 - ❓ Limite ou ritmo para que quem não paga continue competitivo no PvP.
