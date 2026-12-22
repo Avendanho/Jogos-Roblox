@@ -21,7 +21,7 @@ local hitPlayer: AudioPlayer
 
 local function swing(tool: Tool)
 	local character = player.Character
-	if not character or tool.Parent ~= character or character:GetAttribute("Ragdolled") or character:GetAttribute("Capturing") then
+	if not character or tool.Parent ~= character or character:GetAttribute("Ragdolled") or character:GetAttribute("Capturing") or character:GetAttribute("Struggling") then
 		return
 	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")

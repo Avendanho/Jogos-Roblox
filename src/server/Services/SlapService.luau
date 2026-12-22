@@ -25,6 +25,22 @@ function SlapService.AddBlocker(blocker: (player: Player) -> boolean)
 	table.insert(blockers, blocker)
 end
 
+-- Alvos protegidos não levam tapa (ex.: tentando levantar comida sem força). true = protegido.
+local targetGuards: { (target: Model) -> boolean } = {}
+
+function SlapService.AddTargetGuard(guard: (target: Model) -> boolean)
+	table.insert(targetGuards, guard)
+end
+
+local function isProtected(target: Model): boolean
+	for _, guard in targetGuards do
+		if guard(target) then
+			return true
+		end
+	end
+	return false
+end
+
 local function isBlocked(player: Player): boolean
 	for _, blocker in blockers do
 		if blocker(player) then
@@ -47,7 +63,7 @@ local function findTarget(attacker: Model, root: BasePart): (Model?, Vector3?)
 	local best, bestDirection, bestDistance = nil, nil, Config.range
 
 	for _, candidate in CollectionService:GetTagged(Config.targetTag) do
-		if candidate == attacker or not candidate:IsDescendantOf(workspace) then
+		if candidate == attacker or not candidate:IsDescendantOf(workspace) or isProtected(candidate) then
 			continue
 		end
 		local humanoid = candidate:FindFirstChildOfClass("Humanoid")

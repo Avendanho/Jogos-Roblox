@@ -1,7 +1,9 @@
--- Comidas soltas no mapa: sorteio, nascimento, movimento e conferência de força no E.
--- Cada comida é registrada no StackService como item capturável. Quando alguém começa a pegá-la,
--- ela deixa de ser deste serviço: para de andar e o spawner repõe a vaga.
--- O movimento é feito aqui, no servidor: o bloco fica ancorado e anda sobre o chão (raycast).
+-- Comidas: sorteio, nascimento, movimento, conferência de força no E e fuga.
+-- Cada comida é registrada no StackService como item capturável. Enquanto está solta no mundo
+-- (livre no StackService), este serviço a move: selvagem (nasceu do sorteio e ocupa vaga do spawner)
+-- ou fujona (caiu da pilha ou alguém tentou levantar sem força; corre até o prazo e escapa).
+-- Quando alguém começa a pegá-la, ela para de andar. O movimento é feito aqui, no servidor:
+-- o bloco fica ancorado e anda sobre o chão (raycast).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,39 +14,78 @@ local Config = require(shared.Config.Foods)
 local StackConfig = require(shared.Config.Stack)
 local PlaceholderConfig = require(shared.Config.Placeholders)
 local Registry = require(shared.Registry)
+local Net = require(shared.Net)
 local FoodRoll = require(script.Parent.Parent.FoodRoll)
+local FoodSmoke = require(script.Parent.Parent.FoodSmoke)
 local DebugService = require(script.Parent.DebugService)
+local SlapService = require(script.Parent.SlapService)
 local StackService = require(script.Parent.StackService)
 local StatService = require(script.Parent.StatService)
 
 type Behavior = { Step: (mob: any, memory: { [any]: any }, dt: number, world: any) -> Vector3? }
 
+type Bounds = { center: Vector3, halfX: number, halfZ: number }
+
+type Leg = { weld: Weld, hip: CFrame, side: number }
+
+-- Estado de movimento de uma comida solta.
 type Mob = {
-	model: Model,
-	root: BasePart,
-	result: FoodRoll.Result,
 	position: Vector3, -- ponto no chão, embaixo do bloco
-	halfHeight: number,
-	margin: number, -- metade da largura: o bloco não passa da borda da área
+	halfHeight: number, -- do chão ao centro do bloco
+	margin: number, -- metade da largura: o bloco não passa da borda
 	speed: number,
 	blocked: boolean, -- o último passo foi barrado (borda, degrau ou sem chão)
 	behaviors: { { module: Behavior, memory: { [any]: any } } },
+	bounds: Bounds, -- onde ela pode andar
+	fleeDistance: number?, -- fujona: foge de mais longe
+	wanderSpeedFactor: number?, -- fujona: corre à toa mais rápido
+	frozen: boolean, -- parada (alguém tentando levantar)
+	chaseTime: number, -- segundos somados sendo perseguida
+	lastChasedAt: number,
+	legs: { Leg }?,
+	legPhase: number,
+}
+
+type Food = {
+	model: Model,
+	root: BasePart,
+	result: FoodRoll.Result,
+	required: number, -- força exigida
+	wild: boolean, -- ocupa uma vaga do spawner
+	culprit: Player?, -- quem a deixou cair ou tentou levantar (fujonas)
+	mob: Mob?,
 	destroying: RBXScriptConnection,
 }
 
 local FoodService = {}
 
+local escapedEvent = Instance.new("BindableEvent")
+-- (food, culprit, posição): uma fujona não foi pega no prazo e escapou com fumaça.
+-- culprit é quem a deixou cair (pode já ter saído do jogo).
+FoodService.Escaped = escapedEvent.Event
+local despawnedEvent = Instance.new("BindableEvent")
+-- (food, posição): uma comida selvagem foi perseguida demais e sumiu com fumaça. Não é culpa de ninguém.
+FoodService.Despawned = despawnedEvent.Event
+
 local LABEL_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
 
-local mobs: { [Model]: Mob } = {}
-local aliveCount = 0
+local foods: { [Instance]: Food } = {}
+local aliveCount = 0 -- comidas selvagens (vagas ocupadas)
 local folder: Folder
 local rng = Random.new()
 local roller
 local behaviorModules: { [string]: Behavior } = {}
+local struggles: { [Player]: { food: Food, character: Model } } = {}
+local protectedFoods: { [Instance]: Player } = {}
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
 rayParams.IgnoreWater = true
+
+local AREA: Bounds = {
+	center = Config.area.center,
+	halfX = Config.area.size.X / 2,
+	halfZ = Config.area.size.Y / 2,
+}
 
 local function flat(vector: Vector3): Vector3
 	return Vector3.new(vector.X, 0, vector.Z)
@@ -52,10 +93,10 @@ end
 
 -- Área ------------------------------------------------------------------------
 
-local function clampToArea(position: Vector3, margin: number): Vector3
-	local center, size = Config.area.center, Config.area.size
-	local halfX = math.max(size.X / 2 - margin, 0)
-	local halfZ = math.max(size.Y / 2 - margin, 0)
+local function clampTo(bounds: Bounds, position: Vector3, margin: number): Vector3
+	local center = bounds.center
+	local halfX = math.max(bounds.halfX - margin, 0)
+	local halfZ = math.max(bounds.halfZ - margin, 0)
 	return Vector3.new(
 		math.clamp(position.X, center.X - halfX, center.X + halfX),
 		position.Y,
@@ -63,9 +104,20 @@ local function clampToArea(position: Vector3, margin: number): Vector3
 	)
 end
 
-local function randomPoint(): Vector3
-	local center, size = Config.area.center, Config.area.size
-	return center + Vector3.new(rng:NextNumber(-size.X / 2, size.X / 2), 0, rng:NextNumber(-size.Y / 2, size.Y / 2))
+local function clampToArea(position: Vector3, margin: number): Vector3
+	return clampTo(AREA, position, margin)
+end
+
+local function isInside(bounds: Bounds, position: Vector3): boolean
+	local offset = position - bounds.center
+	return math.abs(offset.X) <= bounds.halfX and math.abs(offset.Z) <= bounds.halfZ
+end
+
+-- Ponto aleatório onde a comida pode andar (a área, ou o quadrado de uma fujona).
+local function randomPoint(mob: Mob?): Vector3
+	local bounds = if mob then mob.bounds else AREA
+	return bounds.center
+		+ Vector3.new(rng:NextNumber(-bounds.halfX, bounds.halfX), 0, rng:NextNumber(-bounds.halfZ, bounds.halfZ))
 end
 
 -- Ignora comidas, jogadores e itens soltos: o chão é o resto.
@@ -76,7 +128,7 @@ local function refreshRayFilter()
 			table.insert(ignore, player.Character)
 		end
 	end
-	for _, name in { StackConfig.droppedFolder, PlaceholderConfig.folder } do
+	for _, name in { StackConfig.droppedFolder, PlaceholderConfig.folder, Config.smoke.folder } do
 		local other = workspace:FindFirstChild(name)
 		if other then
 			table.insert(ignore, other)
@@ -125,6 +177,10 @@ local world = {
 	config = Config,
 	RandomPoint = randomPoint,
 	NearestPlayer = nearestPlayer,
+	-- Onde a comida pararia se tentasse ir até `position` (respeita a área dela).
+	Clamp = function(mob: Mob, position: Vector3): Vector3
+		return clampTo(mob.bounds, position, mob.margin)
+	end,
 }
 
 -- Modelo provisório -------------------------------------------------------------
@@ -188,60 +244,236 @@ local function createModel(result: FoodRoll.Result): Model
 	return model
 end
 
--- Vida das comidas --------------------------------------------------------------
-
--- A comida deixou de ser nossa (foi pega, sumiu ou foi limpa): libera a vaga uma única vez.
-local function release(mob: Mob)
-	if mobs[mob.model] ~= mob then
-		return
+-- Perninhas provisórias das fujonas: duas peças soldadas embaixo do bloco que balançam.
+local function addLegs(food: Food, mob: Mob)
+	local body = food.root
+	local size = Config.runaway.legSize
+	local legs = {}
+	for _, side in { -1, 1 } do
+		local leg = Instance.new("Part")
+		leg.Name = "Leg"
+		leg.Size = size
+		leg.Color = Config.runaway.legColor
+		leg.CanCollide = false
+		leg.CanQuery = false
+		leg.CanTouch = false
+		leg.Massless = true
+		leg.TopSurface = Enum.SurfaceType.Smooth
+		leg.BottomSurface = Enum.SurfaceType.Smooth
+		local hip = CFrame.new(side * body.Size.X / 4, -body.Size.Y / 2, 0)
+		local weld = Instance.new("Weld")
+		weld.Part0 = body
+		weld.Part1 = leg
+		weld.C0 = hip
+		weld.C1 = CFrame.new(0, size.Y / 2, 0) -- gira pelo topo da perna
+		leg.CFrame = body.CFrame * hip * weld.C1:Inverse()
+		weld.Parent = leg
+		leg.Parent = food.model
+		table.insert(legs, { weld = weld, hip = hip, side = side })
 	end
-	mobs[mob.model] = nil
-	aliveCount -= 1
-	mob.destroying:Disconnect()
+	mob.legs = legs
+	mob.halfHeight = body.Size.Y / 2 + size.Y
 end
 
--- Põe a comida no mundo, de pé sobre `ground` (ponto no chão).
+local function removeLegs(mob: Mob)
+	if mob.legs then
+		for _, leg in mob.legs do
+			if leg.weld.Part1 then
+				leg.weld.Part1:Destroy()
+			end
+		end
+		mob.legs = nil
+	end
+end
+
+local function animateLegs(mob: Mob, dt: number, moving: boolean)
+	local legs = mob.legs
+	if not legs then
+		return
+	end
+	mob.legPhase = if moving then mob.legPhase + dt * Config.runaway.legSwingSpeed else 0
+	local angle = math.sin(mob.legPhase) * math.rad(Config.runaway.legSwing)
+	for _, leg in legs do
+		leg.weld.C0 = leg.hip * CFrame.Angles(angle * leg.side, 0, 0)
+	end
+end
+
+-- Vida das comidas --------------------------------------------------------------
+
+-- A comida deixou de ocupar vaga do spawner (pega, fujona ou destruída). Conta uma vez só.
+local function leaveWild(food: Food)
+	if food.wild then
+		food.wild = false
+		aliveCount -= 1
+	end
+end
+
+local function stopMob(food: Food)
+	local mob = food.mob
+	if mob then
+		removeLegs(mob)
+		food.mob = nil
+	end
+end
+
+local function forget(food: Food)
+	if foods[food.model] ~= food then
+		return
+	end
+	foods[food.model] = nil
+	leaveWild(food)
+	stopMob(food)
+	protectedFoods[food.model] = nil
+	food.destroying:Disconnect()
+end
+
+local function makeBehaviors(names: { string }): { { module: Behavior, memory: { [any]: any } } }
+	local list = {}
+	for _, name in names do
+		table.insert(list, { module = behaviorModules[name], memory = {} })
+	end
+	return list
+end
+
+local function newMob(food: Food, ground: Vector3, bounds: Bounds, behaviorNames: { string }): Mob
+	local body = food.root
+	return {
+		position = ground,
+		halfHeight = body.Size.Y / 2,
+		margin = math.max(body.Size.X, body.Size.Z) / 2,
+		speed = food.result.food.speed,
+		blocked = false,
+		behaviors = makeBehaviors(behaviorNames),
+		bounds = bounds,
+		fleeDistance = nil,
+		wanderSpeedFactor = nil,
+		frozen = false,
+		chaseTime = 0,
+		lastChasedAt = 0,
+		legs = nil,
+		legPhase = 0,
+	}
+end
+
+-- Põe o bloco de pé sobre o ponto do chão, virado para `direction` (ou mantendo o giro atual).
+local function place(food: Food, mob: Mob, direction: Vector3?)
+	local center = mob.position + Vector3.yAxis * mob.halfHeight
+	if direction and direction.Magnitude > 1e-3 then
+		food.model:PivotTo(CFrame.lookAt(center, center + direction))
+	else
+		local look = flat(food.model:GetPivot().LookVector)
+		if look.Magnitude < 1e-3 then
+			look = Vector3.new(0, 0, -1)
+		end
+		food.model:PivotTo(CFrame.lookAt(center, center + look))
+	end
+end
+
+-- Some com fumaça. Devolve a posição, para os sinais.
+local function vanish(food: Food): Vector3
+	local position = food.root.Position
+	FoodSmoke.Puff(position)
+	forget(food)
+	food.model:Destroy()
+	return position
+end
+
+-- O prazo no chão acabou e ninguém pegou: escapa (chamado pelo StackService).
+local function onExpire(item: PVInstance)
+	local food = foods[item]
+	if not food then
+		item:Destroy()
+		return
+	end
+	local culprit = food.culprit
+	local position = vanish(food)
+	escapedEvent:Fire(item, culprit, position)
+end
+
+-- Vira fujona: corre (fugindo de quem chegar perto) até o prazo do StackService acabar.
+local function makeRunaway(food: Food, culprit: Player?)
+	if foods[food.model] ~= food or StackService.GetItemState(food.model) ~= "free" then
+		return
+	end
+	food.culprit = culprit
+	leaveWild(food)
+
+	local mob = food.mob
+	if not mob then
+		-- Veio da física (caiu da pilha): pousa no chão embaixo de onde está.
+		local position = food.root.Position
+		refreshRayFilter()
+		local y = groundAt(position, position.Y, Config.groundSearch, Config.groundSearch)
+		if not y then
+			-- Caiu do mapa: conta como escape.
+			local where = vanish(food)
+			escapedEvent:Fire(food.model, culprit, where)
+			return
+		end
+		for _, part in food.model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.Anchored = true
+			end
+		end
+		local ground = Vector3.new(position.X, y, position.Z)
+		local radius = Config.runaway.roamRadius
+		local bounds = if isInside(AREA, ground) then AREA else { center = ground, halfX = radius, halfZ = radius }
+		mob = newMob(food, ground, bounds, Config.runaway.behaviors)
+		food.mob = mob
+		food.model.Parent = folder
+	end
+
+	local current = mob :: Mob
+	current.behaviors = makeBehaviors(Config.runaway.behaviors)
+	current.fleeDistance = Config.runaway.fleeDistance
+	current.wanderSpeedFactor = Config.runaway.wanderSpeedFactor
+	current.frozen = false
+	if not current.legs then
+		addLegs(food, current)
+	end
+	place(food, current, nil)
+end
+
+-- Põe a comida no mundo, de pé sobre `ground` (ponto no chão). Nasce selvagem.
 local function spawnFood(result: FoodRoll.Result, ground: Vector3): Model
 	local model = createModel(result)
 	local body = model.PrimaryPart :: BasePart
-	local margin = math.max(body.Size.X, body.Size.Z) / 2
-	local halfHeight = body.Size.Y / 2
-	model:PivotTo(CFrame.new(ground + Vector3.yAxis * halfHeight) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0))
+	model:PivotTo(CFrame.new(ground + Vector3.yAxis * body.Size.Y / 2) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0))
 	model.Parent = folder
 
-	local behaviors = {}
-	for _, name in result.food.behaviors do
-		table.insert(behaviors, { module = behaviorModules[name], memory = {} })
-	end
-	local mob: Mob
-	mob = {
+	local food: Food
+	food = {
 		model = model,
 		root = body,
 		result = result,
-		position = ground,
-		halfHeight = halfHeight,
-		margin = margin,
-		speed = result.food.speed,
-		blocked = false,
-		behaviors = behaviors,
+		required = FoodRoll.RequiredStrength(result),
+		wild = true,
+		culprit = nil,
+		mob = nil,
 		destroying = model.Destroying:Connect(function()
-			release(mob)
+			forget(food)
 		end),
 	}
-	mobs[model] = mob
+	food.mob = newMob(food, ground, AREA, result.food.behaviors)
+	foods[model] = food
 	aliveCount += 1
 
-	local required = FoodRoll.RequiredStrength(result)
 	StackService.AddCapturable(model, {
 		name = describe(result),
 		captureSeconds = result.rarity.captureSeconds,
-		-- Só força é conferida; velocidade é física (quem não alcança, não pega).
 		canCapture = function(player: Player)
-			if StatService.Get(player, "strength") >= required then
+			-- Quem está tentando levantar não começa outra captura; a comida dele fica protegida.
+			if struggles[player] or protectedFoods[model] then
+				return false
+			end
+			-- Só força é conferida; velocidade é física (quem não alcança, não pega).
+			if StatService.Get(player, "strength") >= food.required then
 				return true
 			end
+			FoodService.StartStruggle(player, food)
 			return false, Config.messages.noStrength
 		end,
+		onExpire = onExpire,
 	})
 	return model
 end
@@ -254,13 +486,68 @@ local function spawnRolled(): Model?
 	return spawnFood(roller:Roll(rng, os.clock()), ground)
 end
 
--- Movimento ---------------------------------------------------------------------
+-- Sem força para levantar --------------------------------------------------------
 
-local function isFree(mob: Mob): boolean
-	return mob.model.Parent == folder and StackService.GetItemState(mob.model) == "free"
+local function endStruggle(player: Player, struggle: { food: Food, character: Model })
+	if struggles[player] ~= struggle then
+		return
+	end
+	struggles[player] = nil
+	local food = struggle.food
+	if protectedFoods[food.model] == player then
+		protectedFoods[food.model] = nil
+	end
+	if struggle.character.Parent then
+		struggle.character:SetAttribute(Config.struggle.attribute, nil)
+	end
+	if foods[food.model] == food and StackService.GetItemState(food.model) == "free" then
+		-- Depois da tentativa ela sai correndo e passa a ter prazo para escapar.
+		StackService.MarkDropped(food.model)
+		makeRunaway(food, player)
+	elseif food.mob then
+		food.mob.frozen = false
+	end
 end
 
-local function step(mob: Mob, dt: number)
+-- Toca a tentativa de levantar; durante ela ninguém bate nele nem pega a comida (se protect).
+function FoodService.StartStruggle(player: Player, food: Food)
+	local character = player.Character
+	if not character or struggles[player] then
+		return
+	end
+	local struggle = { food = food, character = character }
+	struggles[player] = struggle
+	if Config.struggle.protect then
+		protectedFoods[food.model] = player
+	end
+	if food.mob then
+		food.mob.frozen = true
+	end
+	character:SetAttribute(Config.struggle.attribute, true)
+	Net.Event("FoodStruggle"):FireAllClients(character, Config.struggle.seconds)
+	task.delay(Config.struggle.seconds, endStruggle, player, struggle)
+end
+
+local function isStruggling(player: Player): boolean
+	return struggles[player] ~= nil
+end
+
+-- Morte, respawn ou saída no meio da tentativa: encerra na hora.
+local function finishStruggleOf(player: Player)
+	local struggle = struggles[player]
+	if struggle then
+		endStruggle(player, struggle)
+	end
+end
+
+-- Movimento ---------------------------------------------------------------------
+
+local function isFree(food: Food): boolean
+	return food.model.Parent == folder and StackService.GetItemState(food.model) == "free"
+end
+
+-- Devolve se andou.
+local function step(food: Food, mob: Mob, dt: number): boolean
 	local velocity: Vector3? = nil
 	for _, behavior in mob.behaviors do
 		velocity = behavior.module.Step(mob, behavior.memory, dt, world)
@@ -270,11 +557,11 @@ local function step(mob: Mob, dt: number)
 	end
 	mob.blocked = false
 	if not velocity or velocity.Magnitude < 1e-3 then
-		return
+		return false
 	end
 
 	local wanted = mob.position + flat(velocity) * dt
-	local target = clampToArea(wanted, mob.margin)
+	local target = clampTo(mob.bounds, wanted, mob.margin)
 	if (target - wanted).Magnitude > 1e-4 then
 		mob.blocked = true
 	end
@@ -282,30 +569,75 @@ local function step(mob: Mob, dt: number)
 	local y = groundAt(target, mob.position.Y, Config.maxStepHeight, Config.maxStepHeight)
 	if not y then
 		mob.blocked = true
-		return
+		return false
 	end
 	local ground = Vector3.new(target.X, y, target.Z)
 	local direction = flat(ground - mob.position)
-	mob.position = ground
-	local center = ground + Vector3.yAxis * mob.halfHeight
-	if direction.Magnitude > 1e-3 then
-		mob.model:PivotTo(CFrame.lookAt(center, center + direction))
-	else
-		mob.model:PivotTo(mob.model:GetPivot().Rotation + center)
+	if direction.Magnitude < 1e-4 then
+		return false
 	end
+	mob.position = ground
+	place(food, mob, direction)
+	return true
+end
+
+-- Selvagem perseguida por tempo demais some, para não lotar o mapa.
+local function updateChase(food: Food, mob: Mob, dt: number): boolean
+	local chase = Config.chase
+	if nearestPlayer(mob.position, chase.radius) then
+		mob.chaseTime += dt
+		mob.lastChasedAt = world.now
+	elseif world.now - mob.lastChasedAt >= chase.resetSeconds then
+		mob.chaseTime = 0
+	end
+	if mob.chaseTime >= chase.despawnSeconds then
+		local model = food.model
+		local position = vanish(food)
+		despawnedEvent:Fire(model, position)
+		return true
+	end
+	return false
 end
 
 local function onHeartbeat(dt: number)
-	if next(mobs) == nil then
+	if next(foods) == nil then
 		return
 	end
 	world.now = os.clock()
 	refreshRayFilter()
-	for _, mob in mobs do
-		if isFree(mob) then
-			step(mob, dt)
-		else
-			release(mob) -- alguém começou a pegar: para de andar e a vaga é reposta
+	for _, food in foods do
+		local mob = food.mob
+		if not mob then
+			continue
+		end
+		if not isFree(food) then
+			-- Alguém começou a pegar: para de andar e a vaga do spawner é reposta.
+			stopMob(food)
+			leaveWild(food)
+		elseif not mob.frozen then
+			if food.wild and updateChase(food, mob, dt) then
+				continue
+			end
+			local moved = step(food, mob, dt)
+			animateLegs(mob, dt, moved)
+		end
+	end
+end
+
+-- Comida que caiu da pilha (tapa, falha, morte, saída): voa um instante e sai correndo.
+local function onDropped(player: Player, items: { Instance })
+	for _, item in items do
+		local food = foods[item]
+		if food then
+			stopMob(food)
+			leaveWild(food)
+			food.culprit = player
+			task.delay(Config.runaway.landDelay, function()
+				-- Se alguém está tentando levantá-la agora, a tentativa decide quando ela corre.
+				if foods[item] == food and not food.mob and not protectedFoods[item] then
+					makeRunaway(food, food.culprit)
+				end
+			end)
 		end
 	end
 end
@@ -335,17 +667,12 @@ function FoodService.Compute(foodId: string, tierId: string, sizeId: string): (n
 	return FoodRoll.Value(result), FoodRoll.RequiredStrength(result)
 end
 
+-- Apaga todas as comidas que ninguém está segurando (selvagens, fujonas e caídas).
 function FoodService.ClearAll()
-	for model in mobs do
-		model:Destroy()
-	end
-	-- Comidas caídas no chão (ninguém segurando) também saem.
-	local dropped = workspace:FindFirstChild(StackConfig.droppedFolder)
-	if dropped then
-		for _, item in dropped:GetChildren() do
-			if item:GetAttribute(Config.attributes.food) and StackService.GetItemState(item) == "free" then
-				item:Destroy()
-			end
+	for model, food in foods do
+		if StackService.GetItemState(model) == "free" then
+			forget(food)
+			model:Destroy()
 		end
 	end
 end
@@ -448,23 +775,54 @@ local function registerDebugActions()
 	DebugService.RegisterAction("foods.simulate", function()
 		simulate()
 	end)
+	-- Derruba a pilha do próprio jogador: as comidas caem e saem correndo.
+	DebugService.RegisterAction("foods.dropStack", function(player)
+		StackService.DropStack(player)
+	end)
+end
+
+local function onPlayerAdded(player: Player)
+	player.CharacterAdded:Connect(function(character)
+		local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+		if humanoid then
+			humanoid.Died:Connect(function()
+				finishStruggleOf(player)
+			end)
+		end
+	end)
+	player.CharacterRemoving:Connect(function()
+		finishStruggleOf(player)
+	end)
 end
 
 function FoodService.Init()
-	-- Cada comportamento citado por uma comida precisa existir e seguir o contrato.
+	-- Cada comportamento citado por uma comida (ou pelas fujonas) precisa existir e seguir o contrato.
 	local behaviorFolder = script.Parent.Parent:WaitForChild("FoodBehaviors")
+	local function load(owner: string, name: string)
+		if not behaviorModules[name] then
+			local module = behaviorFolder:FindFirstChild(name)
+			assert(module and module:IsA("ModuleScript"), `{owner}: comportamento "{name}" não existe`)
+			local behavior = (require :: any)(module)
+			assert(type(behavior.Step) == "function", `Comportamento "{name}" sem função Step`)
+			behaviorModules[name] = behavior
+		end
+	end
 	for foodId, food in Registry.GetAll("Foods") do
 		assert(#food.behaviors > 0, `Foods/{foodId}: sem comportamento`)
 		for _, name in food.behaviors do
-			if not behaviorModules[name] then
-				local module = behaviorFolder:FindFirstChild(name)
-				assert(module and module:IsA("ModuleScript"), `Foods/{foodId}: comportamento "{name}" não existe`)
-				local behavior = (require :: any)(module)
-				assert(type(behavior.Step) == "function", `Comportamento "{name}" sem função Step`)
-				behaviorModules[name] = behavior
-			end
+			load(`Foods/{foodId}`, name)
 		end
 	end
+	for _, name in Config.runaway.behaviors do
+		load("Config.Foods.runaway", name)
+	end
+
+	-- Quem tenta levantar sem força não dá tapa e, com a proteção ligada, também não leva.
+	SlapService.AddBlocker(isStruggling)
+	SlapService.AddTargetGuard(function(target: Model)
+		local player = Players:GetPlayerFromCharacter(target)
+		return Config.struggle.protect and player ~= nil and struggles[player] ~= nil
+	end)
 
 	local pity = nil
 	if Config.pity.enabled then
@@ -480,6 +838,12 @@ function FoodService.Start()
 	folder.Parent = workspace
 	refreshRayFilter()
 	RunService.Heartbeat:Connect(onHeartbeat)
+	StackService.Dropped:Connect(onDropped)
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		onPlayerAdded(player)
+	end
+	Players.PlayerRemoving:Connect(finishStruggleOf)
 	if not Config.enabled then
 		return -- sem nascimento automático; o debug ainda pode criar comidas
 	end

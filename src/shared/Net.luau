@@ -13,6 +13,7 @@ local EVENTS: { string } = {
 	"CaptureResult", -- cliente → servidor: (sessão, venceu) resultado do minigame, validado no servidor
 	"CaptureEnd", -- servidor → cliente: (sessão, resultado) fecha o minigame ("won", "failed", "cancelled")
 	"StackNotice", -- servidor → cliente: (texto) aviso curto na tela
+	"FoodStruggle", -- servidor → todos: (personagem, segundos) anima a tentativa de levantar sem força
 }
 
 local Net = {}

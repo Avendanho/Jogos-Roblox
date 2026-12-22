@@ -1,8 +1,8 @@
 -- Comportamento: anda até um ponto aleatório da área, para um pouco e repete.
 -- Contrato dos comportamentos: Step(mob, memory, dt, world) devolve a velocidade desejada
 -- (Vector3 no plano, em studs/s) ou nil para deixar o próximo comportamento da lista decidir.
--- mob: { position, speed, blocked }; memory: tabela livre deste comportamento para esta comida;
--- world: { now, rng, config, RandomPoint(), NearestPlayer(position, radius) }.
+-- mob: { position, speed, blocked, fleeDistance?, wanderSpeedFactor? }; memory: tabela livre deste
+-- comportamento para esta comida; world: { now, rng, config, RandomPoint(mob), NearestPlayer(position, radius) }.
 
 local Wander = {}
 
@@ -12,7 +12,7 @@ function Wander.Step(mob, memory, _dt: number, world): Vector3?
 		if world.now < (memory.waitUntil or 0) then
 			return Vector3.zero
 		end
-		memory.target = world.RandomPoint()
+		memory.target = world.RandomPoint(mob)
 	end
 
 	local offset = memory.target - mob.position
@@ -23,7 +23,7 @@ function Wander.Step(mob, memory, _dt: number, world): Vector3?
 		memory.waitUntil = world.now + world.rng:NextNumber(config.pause[1], config.pause[2])
 		return Vector3.zero
 	end
-	return offset.Unit * mob.speed * config.speedFactor
+	return offset.Unit * mob.speed * (mob.wanderSpeedFactor or config.speedFactor)
 end
 
 return Wander
