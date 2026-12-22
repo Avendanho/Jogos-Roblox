@@ -1,5 +1,5 @@
 -- Comidas no mapa: onde nascem, quantas, como andam e fogem. Todos provisórios, para ajustar jogando.
--- Chances, valores e forças ficam nas definições em Content/ (Rarities, Tiers, Sizes, Foods).
+-- Chances, valores, velocidades e forças ficam nas definições em Content/ (Rarities, Tiers, Sizes, Foods).
 return {
 	enabled = true,
 	folder = "Foods", -- pasta no Workspace com as comidas soltas
@@ -80,18 +80,15 @@ return {
 	},
 
 	-- Bloco provisório
-	bodySize = Vector3.new(2, 2, 2), -- tamanho "Comum"; os outros tamanhos multiplicam
+	bodySize = Vector3.new(2, 2, 2), -- multiplicado pela escala (scale) de cada comida
 	labelHeight = 1.5, -- altura do nome acima do bloco, em studs
 	labelMaxDistance = 80, -- some de longe
 
 	-- Atributos de instância no Model de cada comida (replicam para os clientes).
+	-- Nada que entregue o tier, o tamanho ou a força exigida pode entrar aqui.
 	attributes = {
 		food = "FoodId",
 		rarity = "Rarity",
-		tier = "Tier",
-		size = "Size",
-		value = "Value",
-		strength = "RequiredStrength",
 	},
 
 	messages = {

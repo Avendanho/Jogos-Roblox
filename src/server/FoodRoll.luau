@@ -3,7 +3,8 @@
 --
 -- 1. Sorteia um número; ele cai numa faixa (raridade) cuja largura é o peso dela.
 -- 2. Sorteia o índice entre as comidas daquela faixa.
--- 3. Tier e tamanho são sorteados do mesmo jeito, cada um com as próprias faixas.
+-- São dois sorteios separados: RollFood (nascimento) diz qual comida é; RollVariant (entrega na
+-- base) diz o tier e o tamanho, cada um com as próprias faixas. Antes da entrega eles não existem.
 -- Faixa sem comida ou com peso 0 nunca é sorteada.
 
 export type Rng = {
@@ -11,7 +12,9 @@ export type Rng = {
 	NextInteger: (self: any, min: number, max: number) -> number,
 }
 
-export type Result = { food: any, rarity: any, tier: any, size: any }
+export type FoodResult = { food: any, rarity: any }
+
+export type VariantResult = { tier: any, size: any }
 
 export type Pity = {
 	seconds: number, -- tempo máximo sem nascer uma comida desta raridade ou acima
@@ -111,8 +114,9 @@ function FoodRoll.new(definitions: { [string]: { [string]: any } }, pity: Pity?)
 	return self
 end
 
+-- Sorteia a comida que nasce.
 -- now (segundos) liga a proteção contra azar; sem now, o sorteio é puro (para simular).
-function FoodRoll:Roll(rng: Rng, now: number?): Result
+function FoodRoll:RollFood(rng: Rng, now: number?): FoodResult
 	local bands = self.rarityBands
 	local pity = self.pity
 	if pity and now then
@@ -129,17 +133,18 @@ function FoodRoll:Roll(rng: Rng, now: number?): Result
 	if pity and now and rarity.order >= pity.minRarityOrder then
 		self.lastGoodAt = now
 	end
-	return { food = food, rarity = rarity, tier = pick(self.tierBands, rng), size = pick(self.sizeBands, rng) }
+	return { food = food, rarity = rarity }
 end
 
--- Valor e força exigida de uma combinação: base × tier × tamanho, arredondado para cima.
--- Os números ficam nas definições (Content/Rarities, Foods, Tiers e Sizes).
-function FoodRoll.Value(result: Result): number
-	return math.ceil(result.rarity.baseValue * result.tier.valueMultiplier * result.size.valueMultiplier)
+-- Sorteia o tier e o tamanho, na entrega na base. Não depende da comida.
+function FoodRoll:RollVariant(rng: Rng): VariantResult
+	return { tier = pick(self.tierBands, rng), size = pick(self.sizeBands, rng) }
 end
 
-function FoodRoll.RequiredStrength(result: Result): number
-	return math.ceil(result.food.strength * result.tier.strengthMultiplier * result.size.strengthMultiplier)
+-- Valor (dinheiro) de uma combinação: raridade × tier × tamanho, arredondado para cima.
+-- Os números ficam nas definições (Content/Rarities, Tiers e Sizes).
+function FoodRoll.Value(rarity: any, tier: any, size: any): number
+	return math.ceil(rarity.baseValue * tier.valueMultiplier * size.valueMultiplier)
 end
 
 return FoodRoll

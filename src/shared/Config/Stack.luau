@@ -27,7 +27,8 @@ return {
 		actionText = "Pegar",
 		key = Enum.KeyCode.E,
 		maxDistance = 8, -- em studs
-		distanceTolerance = 4, -- folga na conferência do servidor (atraso de rede)
+		-- Folga na conferência do servidor: com 0,2 s de atraso, uma comida a 40 studs/s já está 8 studs adiante.
+		distanceTolerance = 8,
 	},
 
 	-- Regras ainda não decididas pela equipe (padrões provisórios).

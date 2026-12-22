@@ -5,7 +5,7 @@ Leia isto antes de qualquer tarefa. É um resumo; os detalhes e as pendências e
 ## O projeto
 Jogo de **Roblox** feito por um grupo de amigos para aprender a desenvolver com IA. Converse em **português (PT-BR)**; quem pede pode não conhecer Luau nem o Studio.
 
-**Fase atual: documentação.** `src/` está vazio. O protótipo antigo em `prototipo/` serve só para consulta: não é padrão de código nem de regra.
+**Fase atual: desenvolvimento**, uma mecânica por branch. O código está em `src/`. O protótipo antigo em `prototipo/` serve só para consulta: não é padrão de código nem de regra.
 
 ## Regras de conduta
 - Não escreva nem mova código sem pedirem claramente. Na dúvida se o pedido é de código ou de documento, pergunte.
@@ -24,9 +24,9 @@ Um **chef em miniatura** em uma cozinha gigante entra pelo portal do lobby em um
 - **Pilha:** começa com limite 1 e aumenta com upgrades.
 - **Tapa:** derruba a pilha inteira e joga o jogador em ragdoll. O lobby é zona segura. A comida derrubada foge, pode ser pega por outros e some depois de um tempo.
 - **Base:** espaço aberto onde as comidas andam e geram dinheiro, coletado em um ponto. Sem roubo e sem trava.
-- **Comida na base:** rende dinheiro, vira experiência ao ser consumida ou vira pet.
-- **Atributos:** força e velocidade, por treino, Robux ou nível. **Rebirth** aumenta o limite da base.
-- **Mundos:** 8 e mais 1 secreto raro, em rotação, com clima que afeta as comidas.
+- **Comida na base:** a cor e o tamanho são revelados na chegada, com animação. Depois rende dinheiro, vira experiência ao ser consumida ou vira pet.
+- **Atributos:** força e velocidade, por treino, Robux ou nível do jogador. A quantidade acumulada sobe o nível do atributo, e só o nível muda o valor real, que fica escondido. **Rebirth** aumenta o limite da base.
+- **Mundos:** corredores (passarelas) divididos em seções; quanto mais fundo, mais valiosa e difícil a comida, com todas as raridades em cada seção. O jogo começa com 3 (5 seções e 90 comidas no total); o plano é de 8 e mais 1 secreto raro, em rotação, com clima que afeta as comidas.
 - **Partida:** 8 jogadores; PC em primeiro lugar, com versão para celular.
 
 ## Visual
